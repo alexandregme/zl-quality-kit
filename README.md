@@ -99,6 +99,26 @@ export default { ...zl, semi: false };
 export { default } from "@alexandregme/zl-quality-kit/stylelint";
 ```
 
+### Opt-in: HTTP calls only in thunks
+
+`@alexandregme/zl-quality-kit/eslint/thunks` adds the `zl/no-http-outside-thunks` rule. It allows an HTTP call only inside a feature thunk at `features/<feature>/thunks/<name>.thunk.ts`, so components and hooks stay clean and only dispatch the thunk:
+
+```js
+// eslint.config.mjs
+import zl from "@alexandregme/zl-quality-kit/eslint";
+import thunks from "@alexandregme/zl-quality-kit/eslint/thunks";
+
+export default [...zl, ...thunks];
+```
+
+It reports `fetch`, `XMLHttpRequest` (also as `window.fetch` and `globalThis.fetch`) and imports of HTTP clients (`axios`, `ky`, `ofetch`, `got`, `superagent`, `node-fetch`, `cross-fetch`). A local variable named `fetch` and type positions such as `typeof fetch` are not reported.
+
+Allowed outside thunks, matched against the path relative to where ESLint runs:
+
+- Next.js route handlers in `app/api/`
+- any `server/` folder, for code that runs only on the server
+- tests (`*.test.*`, `*.spec.*`)
+
 ## What's included
 
 **ESLint** (flat config):
