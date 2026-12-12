@@ -99,7 +99,7 @@ export default [
   },
 
   // HTTP calls only inside feature thunks at
-  // features/<feature>/thunks/<name>.thunk.ts; components and hooks only
+  // features/<feature>/store/<feature>.thunks.ts, next to the slice; components and hooks only
   // dispatch them. Server code (app/api/, server/) and tests are allowed.
   {
     files: ["**/*.{js,jsx,ts,tsx,mjs,cjs}"],

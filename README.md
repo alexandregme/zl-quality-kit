@@ -102,7 +102,7 @@ export { default } from "@alexandregme/zl-quality-kit/stylelint";
 
 ### HTTP calls only in thunks
 
-The ESLint config includes the `zl/no-http-outside-thunks` rule, as an error. It allows an HTTP call only inside a feature thunk at `features/<feature>/thunks/<name>.thunk.ts`, so components and hooks stay clean and only dispatch the thunk.
+The ESLint config includes the `zl/no-http-outside-thunks` rule, as an error. It allows an HTTP call only inside the feature's thunks, at `features/<feature>/store/<feature>.thunks.ts`, next to its slice (`<feature>.slice.ts`), so components and hooks stay clean and only dispatch the thunk.
 
 While an app still has HTTP calls outside thunks, the rule stays a warning so lint keeps passing. `zl-lint init`, which the zl-quality-kit workflow runs, lowers it: when the app has such calls and its `eslint.config.mjs` is the kit's template, it writes the version below (a custom config gets the line to add). The `zl:features-check` skill of zl-ai-toolkit opens one `check: thunks` issue per file and, once the last one is fixed, removes the line, so the rule is an error again:
 
