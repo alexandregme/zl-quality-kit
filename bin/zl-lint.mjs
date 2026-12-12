@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const templatesDir = fileURLToPath(new URL("../templates/", import.meta.url));
 
@@ -84,7 +85,12 @@ Also writes .github/workflows/zl-quality-kit.yml and
 .github/workflows/zl-ai-toolkit.yml, in an app with
 @alexandregme/zljs, .github/workflows/zljs-update.yml and, when that app uses
 Next.js, .github/workflows/zl-pages.yml. All are owned by the kit and
-rewritten on every init. Configure them in package.json ("zlQualityKit").`;
+rewritten on every init. Configure them in package.json ("zlQualityKit").
+
+The ESLint config has zl/no-http-outside-thunks as an error. When the app
+still has HTTP calls outside thunks, init lowers it to a warning in
+eslint.config.mjs, and zl:features-check of zl-ai-toolkit removes that line
+once they are fixed.`;
 
 export function init(cwd, { force = false, log = console.log } = {}) {
   const pkgBefore = readPackage(cwd);
@@ -138,6 +144,76 @@ export function init(cwd, { force = false, log = console.log } = {}) {
   );
 }
 
+const THUNKS_RULE = "zl/no-http-outside-thunks";
+const ESLINT_TEMPLATE = fs.readFileSync(
+  path.join(templatesDir, "eslint.config.mjs"),
+  "utf8",
+);
+const ESLINT_THUNKS_WARN = `import zl from "@alexandregme/zl-quality-kit/eslint";
+
+export default [
+  ...zl,
+  // zl:features-check: warning while the \`check: thunks\` issues are open
+  { rules: { "${THUNKS_RULE}": "warn" } },
+];
+`;
+
+/** The app's own ESLint, or the kit's when the app has none installed. */
+async function loadESLint(cwd) {
+  try {
+    const require = createRequire(path.join(cwd, "package.json"));
+    return await import(pathToFileURL(require.resolve("eslint")).href);
+  } catch {
+    return import("eslint");
+  }
+}
+
+/**
+ * The kit's ESLint config has ${THUNKS_RULE} as an error. When the app
+ * still has HTTP calls outside thunks, lowers the rule to a warning in
+ * eslint.config.mjs so lint keeps passing; zl:features-check opens the issues
+ * and removes the line once the last one is fixed. Only rewrites the kit's own
+ * template; a custom config gets the line to add.
+ */
+export async function lowerThunksRule(cwd, { log = console.log } = {}) {
+  const configPath = path.join(cwd, "eslint.config.mjs");
+  if (!fs.existsSync(configPath)) return;
+  const config = fs.readFileSync(configPath, "utf8");
+  if (config.includes(THUNKS_RULE)) {
+    log(`ok     ${THUNKS_RULE} (set in eslint.config.mjs)`);
+    return;
+  }
+  let files;
+  try {
+    const { ESLint } = await loadESLint(cwd);
+    const eslint = new ESLint({
+      cwd,
+      ruleFilter: ({ ruleId }) => ruleId === THUNKS_RULE,
+    });
+    const results = await eslint.lintFiles(["."]);
+    files = results.filter((result) =>
+      result.messages.some((message) => message.ruleId === THUNKS_RULE),
+    ).length;
+  } catch (error) {
+    log(`skip   ${THUNKS_RULE} (could not run ESLint: ${error.message})`);
+    return;
+  }
+  if (files === 0) {
+    log(`ok     ${THUNKS_RULE} (error, no HTTP call outside thunks)`);
+    return;
+  }
+  if (config.trim() === ESLINT_TEMPLATE.trim()) {
+    fs.writeFileSync(configPath, ESLINT_THUNKS_WARN);
+    log(
+      `warn   ${THUNKS_RULE} (${files} files with HTTP calls outside thunks: lowered to a warning in eslint.config.mjs, run zl:features-check)`,
+    );
+    return;
+  }
+  log(
+    `\nwarning: ${files} files have HTTP calls outside thunks and eslint.config.mjs is custom. Add this entry to its array until zl:features-check fixes them:\n  { rules: { "${THUNKS_RULE}": "warn" } },`,
+  );
+}
+
 const isMain =
   process.argv[1] &&
   fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -149,4 +225,5 @@ if (isMain) {
     process.exit(command ? 1 : 0);
   }
   init(process.cwd(), { force: args.includes("--force") });
+  await lowerThunksRule(process.cwd());
 }

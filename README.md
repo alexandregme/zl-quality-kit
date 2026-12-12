@@ -100,16 +100,21 @@ export default { ...zl, semi: false };
 export { default } from "@alexandregme/zl-quality-kit/stylelint";
 ```
 
-### Opt-in: HTTP calls only in thunks
+### HTTP calls only in thunks
 
-`@alexandregme/zl-quality-kit/eslint/thunks` adds the `zl/no-http-outside-thunks` rule. It allows an HTTP call only inside a feature thunk at `features/<feature>/thunks/<name>.thunk.ts`, so components and hooks stay clean and only dispatch the thunk:
+The ESLint config includes the `zl/no-http-outside-thunks` rule, as an error. It allows an HTTP call only inside a feature thunk at `features/<feature>/thunks/<name>.thunk.ts`, so components and hooks stay clean and only dispatch the thunk.
+
+While an app still has HTTP calls outside thunks, the rule stays a warning so lint keeps passing. `zl-lint init`, which the zl-quality-kit workflow runs, lowers it: when the app has such calls and its `eslint.config.mjs` is the kit's template, it writes the version below (a custom config gets the line to add). The `zl:features-check` skill of zl-ai-toolkit opens one `check: thunks` issue per file and, once the last one is fixed, removes the line, so the rule is an error again:
 
 ```js
 // eslint.config.mjs
 import zl from "@alexandregme/zl-quality-kit/eslint";
-import thunks from "@alexandregme/zl-quality-kit/eslint/thunks";
 
-export default [...zl, ...thunks];
+export default [
+  ...zl,
+  // zl:features-check: warning while the `check: thunks` issues are open
+  { rules: { "zl/no-http-outside-thunks": "warn" } },
+];
 ```
 
 It reports `fetch`, `XMLHttpRequest` (also as `window.fetch` and `globalThis.fetch`) and imports of HTTP clients (`axios`, `ky`, `ofetch`, `got`, `superagent`, `node-fetch`, `cross-fetch`). A local variable named `fetch` and type positions such as `typeof fetch` are not reported.
