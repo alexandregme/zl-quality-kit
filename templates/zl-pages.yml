@@ -4,7 +4,7 @@ name: zl-pages
 # Next.js apps with @alexandregme/zljs and rewrites it on every run, so don't
 # edit it here.
 #
-# Every Friday, 09:00 Brasília (12:00 UTC), the day after the zljs update:
+# Every Friday, 09:00 Brasília (12:00 UTC), the day after zl-ai-toolkit:
 # lists the pages of the app from its route files and syncs the labels of the
 # repo, one "page: <route>" per page and one "area: <name>" per thing the pages
 # are validated for. The issues that carry them come next. The logic lives in
