@@ -20,12 +20,13 @@ const HTTP_PACKAGES = [
 /**
  * Files where an HTTP call is allowed, matched against the path relative to
  * the ESLint working directory:
- * - feature thunks: `features/<feature>/thunks/<name>.thunk.ts`
+ * - feature thunks: `features/<feature>/store/<feature>.thunks.ts`, next to
+ *   the feature's slice
  * - server code: Next.js route handlers in `app/api/`, and any `server/` folder
  * - tests, which stub the calls
  */
 const ALLOWED_FILES = [
-  /(^|\/)features\/[^/]+\/thunks\/[^/]+\.thunk\.[cm]?[jt]sx?$/,
+  /(^|\/)features\/[^/]+\/store\/[^/]+\.thunks\.[cm]?[jt]sx?$/,
   /(^|\/)app\/api\//,
   /(^|\/)server\//,
   /\.(test|spec)\.[cm]?[jt]sx?$/,
@@ -65,14 +66,14 @@ export default {
     type: "problem",
     docs: {
       description:
-        "Allow HTTP calls only inside feature thunks (features/<feature>/thunks/*.thunk.ts), so components stay clean",
+        "Allow HTTP calls only inside feature thunks (features/<feature>/store/<feature>.thunks.ts), so components stay clean",
     },
     schema: [],
     messages: {
       global:
-        "Move this `{{name}}` call into a thunk at features/<feature>/thunks/<name>.thunk.ts; components and hooks only dispatch it.",
+        "Move this `{{name}}` call into the thunks at features/<feature>/store/<feature>.thunks.ts; components and hooks only dispatch it.",
       package:
-        "Import `{{name}}` only in a thunk at features/<feature>/thunks/<name>.thunk.ts; components and hooks only dispatch it.",
+        "Import `{{name}}` only in the thunks at features/<feature>/store/<feature>.thunks.ts; components and hooks only dispatch it.",
     },
   },
 

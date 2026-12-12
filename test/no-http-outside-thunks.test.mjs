@@ -18,7 +18,7 @@ const file = (relative) => path.join(process.cwd(), relative);
 const component = file("src/features/vendas/components/tela/tela.tsx");
 const hook = file("src/features/vendas/hooks/use-vendas.ts");
 const service = file("src/core/services/vendas-service.ts");
-const thunk = file("src/features/vendas/thunks/buscar-vendas.thunk.ts");
+const thunk = file("src/features/vendas/store/vendas.thunks.ts");
 
 const ruleTester = new RuleTester({
   languageOptions: {
@@ -87,7 +87,7 @@ ruleTester.run("no-http-outside-thunks", rule, {
     },
     {
       name: "a thunk test",
-      filename: file("src/features/vendas/thunks/buscar-vendas.thunk.test.ts"),
+      filename: file("src/features/vendas/store/vendas.thunks.test.ts"),
       code: 'fetch("/api/vendas");',
     },
   ],
@@ -149,14 +149,20 @@ ruleTester.run("no-http-outside-thunks", rule, {
       ],
     },
     {
-      name: "a thunk outside the thunks folder",
-      filename: file("src/features/vendas/buscar-vendas.thunk.ts"),
+      name: "a thunks file outside the store folder",
+      filename: file("src/features/vendas/vendas.thunks.ts"),
       code: 'fetch("/api/vendas");',
       errors: [callError()],
     },
     {
-      name: "a thunks folder without the .thunk suffix",
-      filename: file("src/features/vendas/thunks/buscar-vendas.ts"),
+      name: "the store folder without the .thunks suffix",
+      filename: file("src/features/vendas/store/vendas.slice.ts"),
+      code: 'fetch("/api/vendas");',
+      errors: [callError()],
+    },
+    {
+      name: "the old thunks folder",
+      filename: file("src/features/vendas/thunks/buscar-vendas.thunk.ts"),
       code: 'fetch("/api/vendas");',
       errors: [callError()],
     },

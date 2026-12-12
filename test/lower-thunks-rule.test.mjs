@@ -63,7 +63,7 @@ describe("lowerThunksRule", () => {
   it("keeps the error when every HTTP call is in a thunk", async () => {
     write("eslint.config.mjs", TEMPLATE);
     write(
-      "src/features/vendas/thunks/buscar.thunk.ts",
+      "src/features/vendas/store/vendas.thunks.ts",
       'export const b = () => fetch("/api");\n',
     );
     await lowerThunksRule(dir, { log });
