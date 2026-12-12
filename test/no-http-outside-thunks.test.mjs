@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import path from "node:path";
 import { after, describe, it } from "node:test";
 
@@ -160,4 +161,19 @@ ruleTester.run("no-http-outside-thunks", rule, {
       errors: [callError()],
     },
   ],
+});
+
+describe("default config", () => {
+  it("turns the rule on as an error for every source file", async () => {
+    const { ESLint } = await import("eslint");
+    const { default: config } = await import("../configs/eslint.config.mjs");
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: config,
+    });
+    for (const name of ["tela.tsx", "use-vendas.ts", "script.mjs"]) {
+      const computed = await eslint.calculateConfigForFile(file(`src/${name}`));
+      assert.deepEqual(computed.rules["zl/no-http-outside-thunks"], [2]);
+    }
+  });
 });

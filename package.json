@@ -31,7 +31,6 @@
   },
   "exports": {
     "./eslint": "./configs/eslint.config.mjs",
-    "./eslint/thunks": "./configs/eslint-thunks.config.mjs",
     "./prettier": "./configs/prettier.config.mjs",
     "./stylelint": "./configs/stylelint.config.mjs",
     "./package.json": "./package.json"
