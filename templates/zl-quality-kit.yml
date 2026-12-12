@@ -5,8 +5,9 @@ name: zl-quality-kit
 # the "zlQualityKit" key (prettierPaths, reviewers, build, test).
 #
 # Every Wednesday, 09:00 Brasília (12:00 UTC): updates the kit, runs init, lint
-# and build, and opens a PR requesting a review from the repo owner. On
-# Thursday, zljs-update.yml does the same for zljs. The logic lives in
+# and build, and opens a PR requesting a review from the repo owner. The week
+# of the zl workflows: zljs-update.yml on Tuesday, this one on Wednesday,
+# zl-ai-toolkit.yml on Thursday, zl-pages.yml on Friday. The logic lives in
 # alexandregme/zl-workflows.
 on:
   schedule:

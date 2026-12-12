@@ -5,14 +5,14 @@ name: zljs-update
 # Per-repo settings go in package.json, under the "zlQualityKit" key
 # (prettierPaths, reviewers, build, test).
 #
-# Every Thursday, 09:00 Brasília (12:00 UTC), the day after the kit: updates
+# Every Tuesday, 09:00 Brasília (12:00 UTC), the day before the kit: updates
 # zljs to the latest version, runs lint, test and build, and opens a PR
 # requesting a review from the repo owner. If something broke, the PR opens
 # anyway saying what, and the job ends in error. The logic lives in
 # alexandregme/zl-workflows.
 on:
   schedule:
-    - cron: "0 12 * * 4"
+    - cron: "0 12 * * 2"
   workflow_dispatch:
 
 permissions:

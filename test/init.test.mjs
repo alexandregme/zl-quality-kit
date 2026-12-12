@@ -73,11 +73,25 @@ describe("zl-lint init", () => {
     );
     assert.match(
       read(".github/workflows/zljs-update.yml"),
-      /cron: "0 12 \* \* 4"/,
+      /cron: "0 12 \* \* 2"/,
     );
     assert.match(
       read(".github/workflows/zl-quality-kit.yml"),
       /cron: "0 12 \* \* 3"/,
+    );
+  });
+
+  it("writes the zl-ai-toolkit workflow in every app, on Thursdays", () => {
+    writePkg({ name: "app" });
+    init(dir, { log: silent });
+
+    assert.match(
+      read(".github/workflows/zl-ai-toolkit.yml"),
+      /uses: alexandregme\/zl-workflows\/\.github\/workflows\/zl-ai-toolkit\.yml@main/,
+    );
+    assert.match(
+      read(".github/workflows/zl-ai-toolkit.yml"),
+      /cron: "0 12 \* \* 4"/,
     );
   });
 
@@ -123,7 +137,12 @@ describe("zl-lint init", () => {
     });
     init(dir, { log: silent });
 
-    for (const name of ["zl-quality-kit", "zljs-update", "zl-pages"]) {
+    for (const name of [
+      "zl-quality-kit",
+      "zljs-update",
+      "zl-ai-toolkit",
+      "zl-pages",
+    ]) {
       const caller = read(`.github/workflows/${name}.yml`);
       assert.match(caller, /^ {2}id-token: write/m);
       assert.doesNotMatch(caller, /^\s*secrets:/m);

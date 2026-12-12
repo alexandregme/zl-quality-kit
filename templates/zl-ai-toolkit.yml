@@ -1,0 +1,29 @@
+name: zl-ai-toolkit
+
+# File owned by @alexandregme/zl-quality-kit: `zl-lint init` writes it in every
+# app and rewrites it on every run, so don't edit it here. Per-repo settings go
+# in package.json, under the "zlQualityKit" key (reviewers).
+#
+# Every Thursday, 09:00 Brasília (12:00 UTC), the day after the kit: writes
+# into .claude/settings.json what the zl plugin of alexandregme/zl-ai-toolkit
+# needs (its marketplace with auto-update, the plugin enabled and the
+# permissions of its runner agents), keeping everything else in the file, and
+# opens a PR requesting a review from the repo owner when it changed. No agent:
+# it costs no API credits. The logic lives in alexandregme/zl-workflows and the
+# toolkit.
+on:
+  schedule:
+    - cron: "0 12 * * 4"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # the OIDC token that fetches the secrets from Infisical
+
+jobs:
+  sync:
+    uses: alexandregme/zl-workflows/.github/workflows/zl-ai-toolkit.yml@main
+    # No repo secret: the workflow fetches ZL_GH_TOKEN from Infisical with the
+    # run's OIDC token, which is why the permissions above include
+    # id-token: write. The first steps fetch and check the token, and stop the
+    # run in seconds when it is missing or wrong.

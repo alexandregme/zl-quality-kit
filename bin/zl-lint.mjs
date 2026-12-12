@@ -18,6 +18,12 @@ const FILES = [
     target: ".github/workflows/zl-quality-kit.yml",
     managed: true,
   },
+  // Every app: it keeps .claude/settings.json ready for the zl plugin.
+  {
+    template: "zl-ai-toolkit.yml",
+    target: ".github/workflows/zl-ai-toolkit.yml",
+    managed: true,
+  },
   // Only for apps that consume zljs: there is nothing to update elsewhere.
   {
     template: "zljs-update.yml",
@@ -74,7 +80,8 @@ Writes eslint.config.mjs, prettier.config.mjs, stylelint.config.mjs,
 "lint" / "lint:fix" scripts to package.json. Existing files and scripts
 are kept unless --force is given.
 
-Also writes .github/workflows/zl-quality-kit.yml, in an app with
+Also writes .github/workflows/zl-quality-kit.yml and
+.github/workflows/zl-ai-toolkit.yml, in an app with
 @alexandregme/zljs, .github/workflows/zljs-update.yml and, when that app uses
 Next.js, .github/workflows/zl-pages.yml. All are owned by the kit and
 rewritten on every init. Configure them in package.json ("zlQualityKit").`;
