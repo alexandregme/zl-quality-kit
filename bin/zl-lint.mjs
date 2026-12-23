@@ -25,6 +25,13 @@ const FILES = [
     target: ".github/workflows/zl-ai-toolkit.yml",
     managed: true,
   },
+  // Every app: it updates the private kit of the zl-hub apps, and ends with
+  // nothing to do in an app that does not have it yet.
+  {
+    template: "zl-hub-kit.yml",
+    target: ".github/workflows/zl-hub-kit.yml",
+    managed: true,
+  },
   // Only for apps that consume zljs: there is nothing to update elsewhere.
   {
     template: "zljs-update.yml",
@@ -81,10 +88,10 @@ Writes eslint.config.mjs, prettier.config.mjs, stylelint.config.mjs,
 "lint" / "lint:fix" scripts to package.json. Existing files and scripts
 are kept unless --force is given.
 
-Also writes .github/workflows/zl-quality-kit.yml and
-.github/workflows/zl-ai-toolkit.yml, in an app with
-@alexandregme/zljs, .github/workflows/zljs-update.yml and, when that app uses
-Next.js, .github/workflows/zl-pages.yml. All are owned by the kit and
+Also writes .github/workflows/zl-quality-kit.yml,
+.github/workflows/zl-ai-toolkit.yml and .github/workflows/zl-hub-kit.yml, in
+an app with @alexandregme/zljs, .github/workflows/zljs-update.yml and, when
+that app uses Next.js, .github/workflows/zl-pages.yml. All are owned by the kit and
 rewritten on every init. Configure them in package.json ("zlQualityKit").
 
 The ESLint config has zl/no-http-outside-thunks as an error. When the app

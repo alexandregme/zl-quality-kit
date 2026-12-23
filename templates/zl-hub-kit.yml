@@ -1,0 +1,31 @@
+name: zl-hub-kit
+
+# File owned by @alexandregme/zl-quality-kit: `zl-lint init` writes it in every
+# app and rewrites it on every run, so don't edit it here. Per-repo settings go
+# in package.json, under the "zlQualityKit" key (prettierPaths, reviewers,
+# build, test).
+#
+# Every Monday, 09:00 Brasília (12:00 UTC), the day before zljs: updates
+# @alexandregme/zl-hub-kit, the private library of the zl-hub apps, to its
+# latest release (the newest v<version> tag of its repo), runs lint, test and
+# build, and opens a PR requesting a review from the repo owner. If something
+# broke, the PR opens anyway saying what, and the job ends in error. An app
+# without the kit has nothing to update: the job ends green, with no PR. The
+# logic lives in alexandregme/zl-workflows.
+on:
+  schedule:
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write # the OIDC token that fetches the secrets from Infisical
+
+jobs:
+  update:
+    uses: alexandregme/zl-workflows/.github/workflows/zl-hub-kit.yml@main
+    # No repo secret: the workflow fetches ZL_GH_TOKEN and ANTHROPIC_API_KEY from
+    # Infisical with the run's OIDC token, which is why the permissions above
+    # include id-token: write. The first steps fetch and check both, and stop
+    # the run in seconds when one is missing or wrong.

@@ -95,6 +95,24 @@ describe("zl-lint init", () => {
     );
   });
 
+  it("writes the zl-hub-kit workflow in every app, on Mondays", () => {
+    writePkg({ name: "app" });
+    init(dir, { log: silent });
+
+    assert.match(
+      read(".github/workflows/zl-hub-kit.yml"),
+      /uses: alexandregme\/zl-workflows\/\.github\/workflows\/zl-hub-kit\.yml@main/,
+    );
+    assert.match(
+      read(".github/workflows/zl-hub-kit.yml"),
+      /cron: "0 12 \* \* 1"/,
+    );
+    assert.match(
+      read(".github/workflows/zl-hub-kit.yml"),
+      /^ {2}pull-requests: write/m,
+    );
+  });
+
   it("skips the zljs-update workflow without zljs", () => {
     writePkg({ name: "app" });
     const lines = [];
@@ -141,6 +159,7 @@ describe("zl-lint init", () => {
       "zl-quality-kit",
       "zljs-update",
       "zl-ai-toolkit",
+      "zl-hub-kit",
       "zl-pages",
     ]) {
       const caller = read(`.github/workflows/${name}.yml`);
