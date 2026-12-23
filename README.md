@@ -20,17 +20,18 @@ pnpm lint
 
 `zl-lint init` writes these files to the current directory, **skipping any that already exist** (use `--force` to overwrite):
 
-| File                                   | Content                                                                                                                                              |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `eslint.config.mjs`                    | `export { default } from "@alexandregme/zl-quality-kit/eslint"`                                                                                      |
-| `prettier.config.mjs`                  | `export { default } from "@alexandregme/zl-quality-kit/prettier"`                                                                                    |
-| `stylelint.config.mjs`                 | `export { default } from "@alexandregme/zl-quality-kit/stylelint"`                                                                                   |
-| `.editorconfig`                        | UTF-8, LF, 2-space indent                                                                                                                            |
-| `.prettierignore`                      | lockfiles                                                                                                                                            |
-| `.github/workflows/zl-quality-kit.yml` | weekly GitHub Actions workflow that keeps the kit wired; owned by the kit and rewritten on every `init` (see below)                                  |
-| `.github/workflows/zljs-update.yml`    | weekly GitHub Actions workflow that updates zljs; only in apps with `@alexandregme/zljs`; owned by the kit as well                                   |
-| `.github/workflows/zl-ai-toolkit.yml`  | weekly GitHub Actions workflow that keeps `.claude/settings.json` ready for the zl plugin; in every app; owned by the kit as well                    |
-| `.github/workflows/zl-pages.yml`       | weekly GitHub Actions workflow that follows the app's pages through labels; only in Next.js apps with `@alexandregme/zljs`; owned by the kit as well |
+| File                                   | Content                                                                                                                                                |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `eslint.config.mjs`                    | `export { default } from "@alexandregme/zl-quality-kit/eslint"`                                                                                        |
+| `prettier.config.mjs`                  | `export { default } from "@alexandregme/zl-quality-kit/prettier"`                                                                                      |
+| `stylelint.config.mjs`                 | `export { default } from "@alexandregme/zl-quality-kit/stylelint"`                                                                                     |
+| `.editorconfig`                        | UTF-8, LF, 2-space indent                                                                                                                              |
+| `.prettierignore`                      | lockfiles                                                                                                                                              |
+| `.github/workflows/zl-quality-kit.yml` | weekly GitHub Actions workflow that keeps the kit wired; owned by the kit and rewritten on every `init` (see below)                                    |
+| `.github/workflows/zl-hub-kit.yml`     | weekly GitHub Actions workflow that updates `@alexandregme/zl-hub-kit`, the private library of the zl-hub apps; in every app; owned by the kit as well |
+| `.github/workflows/zljs-update.yml`    | weekly GitHub Actions workflow that updates zljs; only in apps with `@alexandregme/zljs`; owned by the kit as well                                     |
+| `.github/workflows/zl-ai-toolkit.yml`  | weekly GitHub Actions workflow that keeps `.claude/settings.json` ready for the zl plugin; in every app; owned by the kit as well                      |
+| `.github/workflows/zl-pages.yml`       | weekly GitHub Actions workflow that follows the app's pages through labels; only in Next.js apps with `@alexandregme/zljs`; owned by the kit as well   |
 
 It also adds two scripts to `package.json` when they don't exist yet:
 
@@ -49,12 +50,13 @@ The generated workflows call the reusable workflows in [`alexandregme/zl-workflo
 
 | Workflow                               | When                                  | Does                                                                                                                                                                                                                                                                                                                                                           |
 | -------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.github/workflows/zl-hub-kit.yml`     | Monday, 09:00 Brasília (12:00 UTC)    | updates `@alexandregme/zl-hub-kit` to its latest release, the newest `v<version>` tag of its private repo, applies `lint:fix`, runs `pnpm lint`, `pnpm test` and `pnpm build`, and opens a pull request. An app without the kit has nothing to update, and the run ends with no pull request. Written in every app.                                            |
 | `.github/workflows/zljs-update.yml`    | Tuesday, 09:00 Brasília (12:00 UTC)   | updates `@alexandregme/zljs` to the latest version, applies `lint:fix`, runs `pnpm lint`, `pnpm test` and `pnpm build`. A failing check does **not** hold the PR: it opens anyway saying what broke, and the run ends red, so an update that breaks the app gets looked at. Only written in apps with zljs.                                                    |
 | `.github/workflows/zl-quality-kit.yml` | Wednesday, 09:00 Brasília (12:00 UTC) | installs the kit if it is missing or updates it to the latest version, re-runs `zl-lint init` (which also refreshes the workflow files), applies `lint:fix`, checks `pnpm lint`, `pnpm test` and `pnpm build`. A failing check holds the PR. A repository with no `test` script skips the test with a notice.                                                  |
 | `.github/workflows/zl-ai-toolkit.yml`  | Thursday, 09:00 Brasília (12:00 UTC)  | writes into `.claude/settings.json` what the `zl` plugin of [zl-ai-toolkit](https://github.com/alexandregme/zl-ai-toolkit) needs: its marketplace with auto-update, the plugin enabled and the permissions of its runner agents, keeping everything else in the file. Written in every app.                                                                    |
 | `.github/workflows/zl-pages.yml`       | Friday, 09:00 Brasília (12:00 UTC)    | lists the pages of the app from its Next.js route files and syncs the repository's labels: one `page: <route>` per page and one `area: <name>` per thing the pages are validated for (`components`, `state-management`, `nextjs-config`, `zljs-improvement`). It opens no pull request and never touches other labels. Only written in Next.js apps with zljs. |
 
-The week runs zljs on Tuesday, the kit on Wednesday, the toolkit settings on Thursday and the pages on Friday, so each release reaches an app in its own pull request.
+The week runs the hub kit on Monday, zljs on Tuesday, the kit on Wednesday, the toolkit settings on Thursday and the pages on Friday, so each release reaches an app in its own pull request.
 
 The workflow files are **owned by the kit**: `init` rewrites them on every run, so a new kit version updates them through the next pull request. Don't edit them. Per-repository settings go in `package.json`, where the first two reusable workflows read them:
 
